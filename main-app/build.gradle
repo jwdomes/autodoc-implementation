@@ -25,14 +25,19 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-tasks.named('test') {
-    // autodoc.* settings from gradle.properties or -P reach autodoc as system properties
-    ['autodoc.docs.formats', 'autodoc.docs.verify', 'autodoc.scenarios.dir'].each { key ->
+// Every test task, so autodoc.* settings from gradle.properties or -P reach autodoc as system
+// properties in whichever task runs the scenario tests
+tasks.withType(Test).configureEach {
+    ['autodoc.docs.formats', 'autodoc.docs.verify', 'autodoc.scenarios.dir', 'autodoc.scenario'].each { key ->
         def value = providers.gradleProperty(key)
         if (value.present) {
             systemProperty key, value.get()
         }
     }
+}
+
+// Only the task that runs the scenario tests
+tasks.named('test') {
     // The docs are inputs when they're verified, and outputs when the tests write them.
     if (providers.gradleProperty('autodoc.docs.verify').getOrElse('false') == 'true') {
         inputs.dir('docs').optional()
